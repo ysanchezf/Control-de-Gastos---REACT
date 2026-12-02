@@ -46,25 +46,9 @@ React conserva las pantallas de Resumen, Gastos, Categorías e Inicio, además d
 
 La base personal de tu PC no está en GitHub y no puede copiarse desde la nube. En una instalación nueva sin base local, EF Core crea una base vacía con el mismo esquema; si ya tienes datos, verifica el respaldo y la ruta antes del primer arranque. **Razor y React utilizan la misma base; los registros visibles dependen de la cuenta autenticada.**
 
-## Conservar solo la base de la raíz y trasladarla al backend
+## Ubicación actual de la base local
 
-Esta operación fue solicitada para conservar **`App_Data/react-demo.db` de la raíz** y retirar la copia **`server/App_Data/react-demo.db`**. No combina sus registros: la segunda queda respaldada en un ZIP y se elimina como archivo activo.
-
-1. Detén Backend y Razor Pages con Shift+F5 y Ctrl+C. Ningún proceso debe estar utilizando esas bases.
-2. Actualiza el código. Desde PowerShell, en la raíz, ejecuta:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Consolidar-Sqlite.ps1
-Remove-Item Env:ConnectionStrings__DemoConnection -ErrorAction SilentlyContinue
-```
-
-El script respalda las carpetas `App_Data`, `server/App_Data` y `Backend/App_Data` en `local-backups/sqlite-antes-del-traslado-*.zip` y comprueba el contenido con SHA-256 antes de retirar bases. Copia la base seleccionada y sus auxiliares `-wal`, `-shm` o `-journal` a `Backend/App_Data`, conserva las claves existentes y agrega las anteriores si no hay conflictos. Después retira únicamente las dos bases originales y sus auxiliares; no elimina otras carpetas ni sus archivos.
-
-Si `Backend/App_Data` ya tiene una base o auxiliares, o hay claves distintas con el mismo nombre, se detiene antes de sobrescribir. Si aparece un error, conserva los archivos y comparte el mensaje. El script debe ejecutarse en el PC que contiene las bases; actualizar GitHub no mueve datos de tu computadora.
-
-El script también actualiza el `Backend/appsettings.json` local a `Data Source=App_Data/react-demo.db`. La ruta es relativa a Backend. Elimina cualquier variable de entorno o configuración de lanzamiento que siga apuntando a la ubicación anterior. Reinicia ambos procesos y abre http://localhost:5081. Guarda el ZIP si necesitas recuperar información de la base retirada; no lo subas a GitHub.
-
-La prueba opcional `python tests/verify_sqlite_consolidation.py` requiere PowerShell 7 (`pwsh`, o la variable `PWSH` con su ruta). Usa fixtures temporales para comprobar traslado, respaldo, claves, conflictos y WAL pendiente. El script de usuario también está escrito para Windows PowerShell 5.1; las comprobaciones específicas de procesos y permisos de Windows deben ejecutarse allí.
+La base seleccionada se conserva en `Backend/App_Data/react-demo.db`. Tras un traslado manual, utiliza `Data Source=App_Data/react-demo.db` en `Backend/appsettings.json` y retira cualquier variable de entorno que siga apuntando a la ruta anterior. Conserva las claves de `App_Data/keys` y los respaldos fuera de GitHub.
 
 ## Requisitos
 
